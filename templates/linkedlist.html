@@ -1,29 +1,376 @@
-{% extends 'base.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linked List Operations | JAYBEE.GRAFF</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --nav-bg: rgba(18, 18, 22, 0.75);
+            --accent-pink: #ff2a5f;
+            --accent-cyan: #00f0ff;
+            --accent-yellow: #ffeb3b;
+            --card-bg: rgba(20, 20, 24, 0.9);
+            --text-main: #f0f0f5;
+            --text-muted: #888896;
+        }
 
-{% block title %}Linked List - BEE4_REALZ{% endblock %}
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
-{% block content %}
-<div class="subpage-card">
-  <h2>LINKED LIST OPERATIONS</h2>
+        body {
+            background-color: #0d0d11;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
 
-  <!-- Display messages if any -->
-  {% if message %}
-    <p style="color: yellow; font-weight: bold;">{{ message }}</p>
-  {% endif %}
-  {% if search_result %}
-    <p style="color: cyan; font-weight: bold;">{{ search_result }}</p>
-  {% endif %}
+        /* Fullscreen Video Background */
+        .bg-video {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            object-fit: cover; z-index: 0;
+            filter: brightness(0.55) contrast(1.1);
+            pointer-events: none;
+        }
+        .bg-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.3) 0%, rgba(10,10,14,0.8) 100%);
+            z-index: 1; pointer-events: none;
+        }
 
-  <!-- Form for actions -->
-  <form method="POST" style="margin-top: 20px;">
-    <input type="text" name="value" placeholder="Enter value" required style="padding: 8px;">
-    <button type="submit" name="action" value="insert_end" class="pill-btn" style="padding: 8px 16px; font-size: 0.9rem;">Insert End</button>
-    <button type="submit" name="action" value="insert_beginning" class="pill-btn" style="padding: 8px 16px; font-size: 0.9rem;">Insert Start</button>
-    <button type="submit" name="action" value="search" class="pill-btn" style="padding: 8px 16px; font-size: 0.9rem;">Search</button>
-    <button type="submit" name="action" value="remove_beginning" class="pill-btn" style="padding: 8px 16px; font-size: 0.9rem;">Remove Start</button>
-  </form>
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 1200px;
+            height: 64px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
 
-  <h3 style="margin-top: 20px;">Current List:</h3>
-  <p>{{ elements if elements else "List is empty" }}</p>
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            padding: 0 24px;
+        }
+
+        .nav-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .logo-accent {
+            color: var(--accent-pink);
+            text-shadow: 0 0 8px rgba(255, 42, 95, 0.6);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .nav-item {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.active {
+            color: #fff;
+            background: var(--accent-pink);
+            box-shadow: 0 0 12px rgba(255, 42, 95, 0.5);
+        }
+
+        .nav-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #2a2a35;
+            border: 2px solid var(--accent-pink);
+            position: relative;
+            background-image: url('{{ url_for("static", filename="profile.jpeg") }}');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .status-indicator {
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 10px; height: 10px;
+            background: #00ff66;
+            border-radius: 50%;
+            border: 2px solid #121216;
+            box-shadow: 0 0 6px #00ff66;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-name { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+        .profile-role { font-size: 0.7rem; color: var(--text-muted); }
+
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 140px 20px 60px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 1px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.8);
+        }
+
+        /* Tool Card */
+        .tool-card {
+            background: var(--card-bg);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 35px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            backdrop-filter: blur(12px);
+        }
+
+        .form-section {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-section h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            color: var(--accent-yellow);
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        input[type="text"] {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        button {
+            background: var(--accent-yellow);
+            color: #000;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            background: #fff;
+        }
+
+        .btn-danger {
+            background: var(--accent-pink);
+            color: #fff;
+        }
+
+        .result-box {
+            margin-top: 15px;
+            background: rgba(0, 255, 102, 0.1);
+            border: 1px solid #00ff66;
+            padding: 12px;
+            border-radius: 8px;
+            color: #00ff66;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        .back-link:hover { color: #fff; }
+
+        @media (max-width: 768px) {
+            .profile-info { display: none; }
+            .nav-item { padding: 6px 10px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fullscreen Looping Video Background -->
+    <video class="bg-video" autoplay loop muted playsinline>
+        <source src="{{ url_for('static', filename='works_bg.mp4') }}" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo"><span class="logo-accent">JAYBEE</span>.GRAFF</a>
+            <ul class="nav-links">
+                <li><a href="/" class="nav-item">HOME</a></li>
+                <li><a href="/profile" class="nav-item">PROFILE</a></li>
+                <li><a href="/works" class="nav-item active">WORKS</a></li>
+                <li><a href="/contact" class="nav-item">CONTACTS / SOCIALS</a></li>
+            </ul>
+            <div class="nav-profile">
+                <div class="profile-avatar"><span class="status-indicator"></span></div>
+                <div class="profile-info">
+                    <span class="profile-name">Jaybee</span>
+                    <span class="profile-role">Online</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+<!-- Append / Add Initial Node Form -->
+<div class="form-section">
+    <h3>Add Initial Node (Append)</h3>
+    <form method="POST" style="display: flex; gap: 10px;">
+        <input type="hidden" name="action" value="append">
+        <input type="text" name="value" placeholder="Enter starting node data" required style="flex: 1;">
+        <button type="submit">Append Node</button>
+    </form>
 </div>
-{% endblock %}
+    <!-- Content Container -->
+    <div class="container">
+        <h1>Linked List Operations</h1>
+
+        <div class="tool-card">
+            <p style="color: var(--text-muted); margin-bottom: 25px;">Test and execute linked list manipulation methods (inserting after nodes, removing from beginning/end, or removing specific elements).</p>
+            
+            <!-- 1. Insert After Form -->
+            <div class="form-section">
+                <h3>Insert After Node</h3>
+                <form method="POST" style="display: flex; flex-direction: column; gap: 12px;">
+                    <input type="hidden" name="action" value="insert_after">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" name="nodedata" placeholder="Target node data" required style="flex: 1;">
+                        <input type="text" name="value" placeholder="New node data" required style="flex: 1;">
+                    </div>
+                    <button type="submit" style="align-self: flex-start;">Insert After</button>
+                </form>
+            </div>
+
+            <!-- 2. Remove Specific Data Form -->
+            <div class="form-section">
+                <h3>Remove Specific Node (remove_at)</h3>
+                <form method="POST" style="display: flex; gap: 10px;">
+                    <input type="hidden" name="action" value="remove_at">
+                    <input type="text" name="target_data" placeholder="Enter data to remove" required style="flex: 1;">
+                    <button type="submit" class="btn-danger">Remove At</button>
+                </form>
+            </div>
+
+            <!-- 3. Remove Beginning & End Buttons -->
+            <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+                <form method="POST" style="flex: 1;">
+                    <input type="hidden" name="action" value="remove_beginning">
+                    <button type="submit" class="btn-danger" style="width: 100%;">Remove Beginning</button>
+                </form>
+                <form method="POST" style="flex: 1;">
+                    <input type="hidden" name="action" value="remove_at_end">
+                    <button type="submit" class="btn-danger" style="width: 100%;">Remove At End</button>
+                </form>
+            </div>
+
+            {% if message %}
+                <div class="result-box">{{ message }}</div>
+            {% endif %}
+
+            <h4 style="margin-top: 25px; margin-bottom: 12px; font-family: 'Syne', sans-serif; font-size: 1rem;">Current List Structure:</h4>
+            <div style="background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 15px; min-height: 100px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                {% if nodes %}
+                    {% for node in nodes %}
+                        <div style="background: rgba(0,240,255,0.15); border: 1px solid var(--accent-cyan); color: #fff; padding: 10px 15px; border-radius: 6px; font-weight: 600;">
+                            {{ node }} &rarr;
+                        </div>
+                    {% endfor %}
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">None</span>
+                {% else %}
+                    <p style="color: var(--text-muted); margin: auto;">Linked list is currently empty.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <a href="/works" class="back-link">&larr; Back to Works Wall</a>
+    </div>
+
+</body>
+</html>

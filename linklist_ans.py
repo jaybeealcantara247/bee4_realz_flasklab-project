@@ -6,111 +6,73 @@ class Node:
 class LinkedList:
     def __init__(self):
         self.head = None
-        self.tail=None
 
-
-
-    def insert_at_beginning(self, data):
+    def append(self, data):
         new_node = Node(data)
-        if self.head:
-            new_node.next = self.head
+        if not self.head:
             self.head = new_node
-        else:
-            self.head = new_node
-            self.tail=new_node
+            return
+        current = self.head
+        while current.next:
+            current = current.next
+        current.next = new_node
 
-
-    def insert_at_end(self, data):
-        new_node = Node(data)
-        if self.head:
-            self.tail.next = new_node
-            self.tail = new_node
-        else:
-            self.tail = new_node
-            self.head=new_node
-    
-    def search(self, data):
-        current_node = self.head
-        while current_node:
-            if current_node.data == data:
-                return True
-            current_node = current_node.next
-        return False
-    
-    def printLinkedList(self):
-        current_node = self.head
-        while current_node:
-            print(current_node.data)
-            current_node = current_node.next
-
-    #a. remove_beginning(self)
+    # a. remove_beginning(self)
     def remove_beginning(self):
+        """This will return the data that was removed at the beginning[cite: 7]."""
         if not self.head:
             return None
         removed_data = self.head.data
         self.head = self.head.next
-        if not self.head:
-            self.tail = None
         return removed_data
 
-    #b. remove_at_end(Self)
+    # b. remove_at_end(self)
     def remove_at_end(self):
+        """This will return the data that was removed at the end[cite: 7]."""
         if not self.head:
             return None
-        if self.head == self.tail:
+        if not self.head.next:
             removed_data = self.head.data
             self.head = None
-            self.tail = None
             return removed_data
-
+        
         current = self.head
-        while current.next != self.tail:
+        while current.next and current.next.next:
             current = current.next
-
-        removed_data = self.tail.data
-        self.tail = current
-        self.tail.next = None
+        
+        removed_data = current.next.data
+        current.next = None
         return removed_data
 
-    #c. remove_at(self, data)
+    # c. remove_at(self, data)
     def remove_at(self, data):
+        """This will return the data that was removed else return null if data not found[cite: 7]."""
         if not self.head:
             return None
-
+        
         if self.head.data == data:
             return self.remove_beginning()
-
+        
         current = self.head
         while current.next:
             if current.next.data == data:
-                removed_data =current.next.data
-                if current.next ==self.tail:
-                    self.tail = current
+                removed_data = current.next.data
                 current.next = current.next.next
                 return removed_data
             current = current.next
+            
+        return None  # return null/None if data not found
 
-        return None
-
-    #d. insert_after(self, nodedata, data)
+    # d. insert_after(self, nodedata, data)
     def insert_after(self, nodedata, data):
+        """This will insert the data as new node after the nodedata. If nodedata is not found return null[cite: 7]."""
         current = self.head
         while current:
             if current.data == nodedata:
                 new_node = Node(data)
                 new_node.next = current.next
                 current.next = new_node
-                if current == self.tail:
-                    self.tail = new_node
-                return data
+                return new_node
             current = current.next
-        return None
-  
-
-
-
-if __name__ == "__main__":
-    ll = LinkedList()
-    for value in [10, 20, 30]:
-        ll.insert_at_end(value)
-    ll.printLinkedList()
+            
+        return None  # return null/None if nodedata is not found

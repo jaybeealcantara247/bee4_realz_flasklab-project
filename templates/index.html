@@ -1,19 +1,491 @@
-{% extends 'base.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaybee's Portfolio | Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rock+Salt&family=Rubik+Glitch&family=Poppins:wght@400;600;800&family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --nav-bg: rgba(18, 18, 22, 0.75);
+            --accent-pink: #ff2a5f;
+            --accent-cyan: #00f0ff;
+            --text-main: #f0f0f5;
+            --text-muted: #888896;
+        }
 
-{% block title %}Home - BEE4_REALZ{% endblock %}
-{% block body_class %}home-body{% endblock %}
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
 
-<!-- Suppress the top navbar on the home page -->
-{% block navbar %}{% endblock %}
+        body {
+            background-color: #0b0f19;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
 
-{% block content %}
-<div class="glass-card">
-  <h1 class="hero-title">WELCOME TO<br>BEE4_REALZ</h1>
+        /* Fixed Top Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 1200px;
+            height: 64px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
 
-  <div class="button-group">
-    <a href="/profile" class="pill-btn">Profile</a>
-    <a href="/contact" class="pill-btn">Contacts</a>
-    <a href="/works" class="pill-btn">Works</a>
-  </div>
-</div>
-{% endblock %}
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            padding: 0 24px;
+        }
+
+        .nav-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .logo-accent {
+            color: var(--accent-pink);
+            text-shadow: 0 0 8px rgba(255, 42, 95, 0.6);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .nav-item {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.active {
+            color: #fff;
+            background: var(--accent-pink);
+            box-shadow: 0 0 12px rgba(255, 42, 95, 0.5);
+        }
+
+        .nav-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #2a2a35;
+            border: 2px solid var(--accent-pink);
+            position: relative;
+            background-image: url('{{ url_for("static", filename="profile.jpeg") }}');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .status-indicator {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            background: #00ff66;
+            border-radius: 50%;
+            border: 2px solid #121216;
+            box-shadow: 0 0 6px #00ff66;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-name {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .profile-role {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Full Background Image Layer */
+        .bg-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: -1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .bg-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* Preloader Screen */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0b0f19;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .spray-can {
+            font-size: 4rem;
+            animation: shake 0.5s infinite alternate;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-10px) rotate(-1deg); }
+            100% { transform: translateY(0px) rotate(-3deg); }
+        }
+
+        .loader-title {
+            font-family: 'Rubik Glitch', cursive;
+            font-size: 2.5rem;
+            color: #ff007f;
+            text-shadow: 2px 2px #ffeb3b;
+            margin-bottom: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .progress-bar-container {
+            width: 250px;
+            height: 12px;
+            background: #222;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid #ffeb3b;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff007f, #ffeb3b);
+            transition: width 0.1s linear;
+        }
+
+        /* Top Middle Graphic with Hover Animation */
+        .top-middle-graphic {
+            position: absolute;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1200px;
+            max-width: 90vw;
+            height: auto;
+            z-index: 10;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .top-middle-graphic:hover {
+            transform: translateX(-50%) scale(1.05) rotate(2deg);
+            filter: drop-shadow(0 0 15px #ff007f) drop-shadow(0 0 25px #ffeb3b);
+        }
+
+        /* Main Content Container */
+        .main-content {
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            padding: 2rem 1rem 4rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            justify-content: space-between;
+        }
+
+        .loaded .main-content {
+            opacity: 1;
+        }
+
+        /* Hero / Profile Section */
+        .hero-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-top: 100vh;
+        }
+
+        /* Polaroid Photo Frame */
+        .polaroid {
+            background: #fff;
+            padding: 1rem 1rem 2.5rem 1rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            border-radius: 4px;
+            margin-bottom: 3rem;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.05);
+        }
+
+        .polaroid img {
+            width: 220px;
+            height: 240px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+
+        .polaroid-caption {
+            font-family: 'Permanent Marker', cursive;
+            color: #111;
+            font-size: 1.3rem;
+            margin-top: 0.8rem;
+        }
+
+        /* Overview / Bio Section Box */
+        .overview-box {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid #ffeb3b;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 650px;
+            width: 90%;
+            margin-bottom: 4rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            text-align: center;
+        }
+
+        .overview-box h2 {
+            font-family: 'Permanent Marker', cursive;
+            color: #ff007f;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .overview-box p {
+            font-family: 'Poppins', sans-serif;
+            color: #f8fafc;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        footer {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 0.6rem 1.8rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            letter-spacing: 1px;
+            margin-bottom: 2rem;
+        }
+
+        /* Particle Background Container */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particles span {
+            position: absolute;
+            bottom: -50px;
+            width: 20px;
+            height: 20px;
+            background: #33ff00;
+            box-shadow: 0 0 10px #1eff00, 0 0 20px #ffeb3b;
+            border-radius: 50%;
+            animation: animateParticles 8s linear infinite;
+            opacity: 0.7;
+        }
+
+        .particles span:nth-child(even) {
+            background: #d49400;
+            box-shadow: 0 0 10px #d49400, 0 0 20px #ff007f;
+            width: 15px;
+            height: 15px;
+        }
+
+        .particles span:nth-child(1) { left: 10%; animation-delay: 0s; animation-duration: 7s; }
+        .particles span:nth-child(2) { left: 20%; animation-delay: 2s; animation-duration: 9s; }
+        .particles span:nth-child(3) { left: 35%; animation-delay: 4s; animation-duration: 6s; }
+        .particles span:nth-child(4) { left: 50%; animation-delay: 1s; animation-duration: 8s; }
+        .particles span:nth-child(5) { left: 65%; animation-delay: 3s; animation-duration: 10s; }
+        .particles span:nth-child(6) { left: 80%; animation-delay: 5s; animation-duration: 7s; }
+        .particles span:nth-child(7) { left: 90%; animation-delay: 2s; animation-duration: 8.5s; }
+        .particles span:nth-child(8) { left: 25%; animation-delay: 6s; animation-duration: 6.5s; }
+
+        @keyframes animateParticles {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .profile-info {
+                display: none;
+            }
+            .nav-item {
+                padding: 6px 10px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo"><span class="logo-accent">JAYBEE</span>.GRAFF</a>
+            <ul class="nav-links">
+                <li><a href="/" class="nav-item active">HOME</a></li>
+                <li><a href="/profile" class="nav-item">PROFILE</a></li>
+                <li><a href="/works" class="nav-item">WORKS</a></li>
+                <li><a href="/contact" class="nav-item">CONTACTS / SOCIALS</a></li>
+            </ul>
+            <div class="nav-profile">
+                <div class="profile-avatar"><span class="status-indicator"></span></div>
+                <div class="profile-info">
+                    <span class="profile-name">Jaybee</span>
+                    <span class="profile-role">Online</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Floating Neon Particles -->
+    <div class="particles">
+        <span style="--i:11;"></span>
+        <span style="--i:12;"></span>
+        <span style="--i:24;"></span>
+        <span style="--i:10;"></span>
+        <span style="--i:14;"></span>
+        <span style="--i:23;"></span>
+        <span style="--i:18;"></span>
+        <span style="--i:16;"></span>
+    </div>
+
+    <!-- Title Card -->
+    <img src="{{ url_for('static', filename='Bee4_realz.png') }}" alt="title card" class="top-middle-graphic">
+
+    <!-- Native Image Layer -->
+    <div class="bg-container">
+        <img src="{{ url_for('static', filename='bg.jpg') }}" alt="Background Design">
+    </div>
+
+    <!-- Preloader Screen -->
+    <div id="preloader">
+        <div class="spray-can">🎨</div>
+        <div class="loader-title">LOADING STREET...</div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="main-content" id="mainContent">
+        <div class="hero-section">
+            <div class="polaroid">
+                <img src="{{ url_for('static', filename='profile.jpeg') }}" alt="Jaybee Alcantara" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80'">
+                <div class="polaroid-caption">Jaybee Alcantara</div>
+            </div>
+        </div>
+
+        <div class="overview-box">
+            <h2>About This Portfolio</h2>
+            <p>
+                Welcome to my interactive personal portfolio! I am a Computer Engineering student passionate about software design, web applications, and visual arts. Explore my works above to test out mathematical calculation tools, data structure implementations, and personal profile information.
+            </p>
+        </div>
+
+        <footer>
+            &copy; 2026 Jaybee Alcantara &bull; Computer Engineering Portfolio
+        </footer>
+    </div>
+
+    <script>
+        // Preloader Logic
+        const progressBar = document.getElementById('progressBar');
+        const preloader = document.getElementById('preloader');
+        const body = document.body;
+
+        let width = 0;
+        const interval = setInterval(() => {
+            if (width >= 100) {
+                clearInterval(interval);
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                    body.classList.add('loaded');
+                }, 600);
+            } else {
+                width += Math.floor(Math.random() * 15) + 5;
+                if (width > 100) width = 100;
+                progressBar.style.width = width + '%';
+            }
+        }, 100);
+    </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue & Deque Operations | JAYBEE.GRAFF</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --nav-bg: rgba(18, 18, 22, 0.75);
+            --accent-pink: #ff2a5f;
+            --accent-cyan: #00f0ff;
+            --accent-yellow: #ffeb3b;
+            --card-bg: rgba(20, 20, 24, 0.9);
+            --text-main: #f0f0f5;
+            --text-muted: #888896;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #0d0d11; color: var(--text-main); font-family: 'Inter', sans-serif; min-height: 100vh; position: relative; overflow-x: hidden; }
+
+        .bg-video { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 0; filter: brightness(0.55) contrast(1.1); pointer-events: none; }
+        .bg-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: radial-gradient(circle at center, rgba(0,0,0,0.3) 0%, rgba(10,10,14,0.8) 100%); z-index: 1; pointer-events: none; }
+
+        /* Navigation Bar */
+        .navbar { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 40px); max-width: 1200px; height: 64px; background: var(--nav-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; z-index: 1000; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); }
+        .nav-container { display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 24px; }
+        .nav-logo { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 800; color: var(--text-main); text-decoration: none; }
+        .logo-accent { color: var(--accent-pink); }
+        .nav-links { display: flex; align-items: center; gap: 8px; list-style: none; }
+        .nav-item { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-decoration: none; padding: 8px 16px; border-radius: 20px; transition: all 0.25s ease; }
+        .nav-item:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.05); }
+        .nav-item.active { color: #fff; background: var(--accent-pink); }
+
+        .container { position: relative; z-index: 10; width: 90%; max-width: 900px; margin: 0 auto; padding: 140px 20px 60px 20px; display: flex; flex-direction: column; align-items: center; }
+        h1 { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 25px; text-transform: uppercase; text-align: center; }
+
+        .grid-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; width: 100%; }
+        @media(max-width: 768px) { .grid-cards { grid-template-columns: 1fr; } }
+
+        .tool-card { background: var(--card-bg); border: 2px solid rgba(255, 255, 255, 0.15); border-radius: 16px; padding: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.8); backdrop-filter: blur(12px); }
+        .tool-card h3 { font-family: 'Syne', sans-serif; color: var(--accent-yellow); margin-bottom: 15px; font-size: 1.2rem; }
+
+        .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; }
+        input[type="text"] { background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 10px; color: #fff; font-family: 'Inter', sans-serif; }
+        
+        button { background: var(--accent-yellow); color: #000; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; text-transform: uppercase; font-size: 0.8rem; transition: transform 0.2s; width: 100%; margin-bottom: 8px; }
+        button:hover { transform: scale(1.02); background: #fff; }
+        .btn-danger { background: var(--accent-pink); color: #fff; }
+
+        .queue-display { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 12px; min-height: 80px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 15px; }
+        .node-pill { background: rgba(0,240,255,0.15); border: 1px solid var(--accent-cyan); color: #fff; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; }
+        
+        .result-box { margin-bottom: 20px; background: rgba(0, 255, 102, 0.1); border: 1px solid #00ff66; padding: 12px; border-radius: 8px; color: #00ff66; font-weight: 600; text-align: center; width: 100%; }
+        .back-link { display: inline-block; margin-top: 30px; color: var(--text-muted); text-decoration: none; font-size: 0.85rem; }
+        .back-link:hover { color: #fff; }
+    </style>
+</head>
+<body>
+
+    <video class="bg-video" autoplay loop muted playsinline><source src="{{ url_for('static', filename='works_bg.mp4') }}" type="video/mp4"></video>
+    <div class="bg-overlay"></div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo"><span class="logo-accent">JAYBEE</span>.GRAFF</a>
+            <ul class="nav-links">
+                <li><a href="/" class="nav-item">HOME</a></li>
+                <li><a href="/works" class="nav-item active">WORKS</a></li>
+                <li><a href="/contact" class="nav-item">CONTACTS</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Queue & Deque Operations</h1>
+
+        {% if message %}
+            <div class="result-box">{{ message }}</div>
+        {% endif %}
+
+        <div class="grid-cards">
+            <!-- Queue Section -->
+            <div class="tool-card">
+                <h3>Queue (FIFO)</h3>
+                <form method="POST">
+                    <input type="hidden" name="tool" value="queue">
+                    <div class="form-group">
+                        <input type="text" name="value" placeholder="Enter item">
+                    </div>
+                    <button type="submit" name="action" value="enqueue">Enqueue (Rear)</button>
+                    <button type="submit" name="action" value="dequeue" class="btn-danger">Dequeue (Front)</button>
+                </form>
+                <div class="queue-display">
+                    {% if queue_items %}
+                        {% for item in queue_items %}
+                            <div class="node-pill">{{ item }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <span style="color: var(--text-muted); font-size: 0.85rem;">Queue is empty</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Deque Section -->
+            <div class="tool-card">
+                <h3>De-Queue (Double-Ended)</h3>
+                <form method="POST">
+                    <input type="hidden" name="tool" value="deque">
+                    <div class="form-group">
+                        <input type="text" name="value" placeholder="Enter item">
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="submit" name="action" value="add_front">Add Front</button>
+                        <button type="submit" name="action" value="add_rear">Add Rear</button>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="submit" name="action" value="remove_front" class="btn-danger">Remove Front</button>
+                        <button type="submit" name="action" value="remove_rear" class="btn-danger">Remove Rear</button>
+                    </div>
+                </form>
+                <div class="queue-display">
+                    {% if deque_items %}
+                        {% for item in deque_items %}
+                            <div class="node-pill">{{ item }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <span style="color: var(--text-muted); font-size: 0.85rem;">Deque is empty</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <a href="/works" class="back-link">&larr; Back to Works Wall</a>
+    </div>
+
+</body>
+</html>

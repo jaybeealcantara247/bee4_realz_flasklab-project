@@ -14,7 +14,6 @@ class Stack:
             new_node.next = self.top
         self.top = new_node
 
-
     def pop(self):
         if self.top is None:
             return None
@@ -30,6 +29,8 @@ class Stack:
         else:
             return None
 
+    def is_empty(self):
+        return self.top is None
 
     def print_stack(self):
         if self.top is None:
@@ -42,29 +43,80 @@ class Stack:
                 current = current.next
 
 
-if __name__ == "__main__":
-    # Create an empty stack
+# --- Stack Application Functions for your Web UI ---
+
+def undo_typing_simulation(actions):
     stack = Stack()
-    stack.print_stack()
-
-    # Push some elements onto the stack
-    stack.push(10)
-    stack.push(20)
-    stack.push(30)
-    stack.print_stack()
-
-    # Peek at the top element without removing it
-    print("Top element:", stack.peek())
-
-    # Pop elements off the stack
-    print("Popped:", stack.pop())
-    print("Popped:", stack.pop())
-    stack.print_stack()
-
-    # Pop the last element, then try popping from an empty stack
-    print("Popped:", stack.pop())
-    print("Popped from empty stack:", stack.pop())
-    print("Peek on empty stack:", stack.peek())
-    stack.print_stack()
+    current_text = []
+    for action in actions:
+        if action.startswith("ADD:"):
+            char = action.split(":")[1]
+            stack.push(char)
+            current_text.append(char)
+        elif action == "UNDO" and not stack.is_empty():
+            stack.pop()
+            if current_text:
+                current_text.pop()
+    return "".join(current_text)
 
 
+def reverse_string(text):
+    stack = Stack()
+    for char in text:
+        stack.push(char)
+    
+    reversed_text = ""
+    while not stack.is_empty():
+        reversed_text += str(stack.pop())
+    return reversed_text
+
+
+def convert_base(decimal_num, base):
+    try:
+        num = int(decimal_num)
+    except ValueError:
+        return "Invalid number"
+        
+    if num == 0:
+        return "0"
+        
+    stack = Stack()
+    digits = "0123456789ABCDEF"
+    while num > 0:
+        remainder = num % base
+        stack.push(digits[remainder])
+        num //= base
+    
+    result = ""
+    while not stack.is_empty():
+        result += str(stack.pop())
+    return result
+
+
+def infix_to_postfix(expression):
+    precedence = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}
+    ops_stack = Stack()
+    output = []
+    
+    tokens = [char for char in expression if char != ' ']
+    
+    for token in tokens:
+        if token.isalnum():  # Operand
+            output.append(token)
+        elif token == '(':
+            ops_stack.push(token)
+        elif token == ')':
+            while not ops_stack.is_empty() and ops_stack.peek() != '(':
+                output.append(ops_stack.pop())
+            if not ops_stack.is_empty() and ops_stack.peek() == '(':
+                ops_stack.pop()  # Remove '('
+        else:  # Operator
+            while (not ops_stack.is_empty() and ops_stack.peek() != '(' and
+                   precedence.get(token, 0) <= precedence.get(ops_stack.peek(), 0)):
+                output.append(ops_stack.pop())
+            ops_stack.push(token)
+            
+    while not ops_stack.is_empty():
+        output.append(ops_stack.pop())
+        
+    return "".join(output)

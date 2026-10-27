@@ -1,43 +1,512 @@
-{% extends 'base.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacts / Socials | JAYBEE.GRAFF</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap');
 
-{% block title %}Contacts - BEE4_REALZ{% endblock %}
+        :root {
+            --nav-bg: rgba(18, 18, 22, 0.75);
+            --accent-pink: #ff2a5f;
+            --accent-cyan: #00f0ff;
+            --card-bg: rgba(20, 20, 24, 0.85);
+            --text-main: #f0f0f5;
+            --text-muted: #888896;
+        }
 
-{% block content %}
-<div class="subpage-card grunge-contact">
-  <h2>GET IN TOUCH WITH BEE4_REALZ</h2>
-  <p class="contact-subtitle">DROP A LINE OR CONNECT THROUGH THE NETWORKS:</p>
-  
-  <ul class="contact-list">
-    <li>
-      <span class="symbol">✉</span> 
-      <strong>GMAIL:</strong> 
-      <a href="mailto:jaybeealcantara247@gmail.com" target="_blank">jaybeealcantara247@gmail.com</a>
-    </li>
-    <li>
-      <span class="symbol">☎</span> 
-      <strong>PHONE:</strong> 
-      <a href="tel:+639120651097">+63 912 065 1097</a>
-    </li>
-    <li>
-      <span class="symbol">ⓕ</span> 
-      <strong>FACEBOOK:</strong> 
-      <a href="https://www.facebook.com/jaybee.alcantara.14" target="_blank">facebook.com/jaybee.alcantara.14</a>
-    </li>
-    <li>
-      <span class="symbol">📸</span> 
-      <strong>INSTAGRAM:</strong> 
-      <a href="https://www.instagram.com/bee4_realz" target="_blank">@bee4_realz</a>
-    </li>
-    <li>
-      <span class="symbol">♪</span> 
-      <strong>TIKTOK:</strong> 
-      <a href="https://www.tiktok.com/@bee_srz?_t=8q8G5eZHReG&_r=1" target="_blank">@bee_srz</a>
-    </li>
-    <li>
-      <span class="symbol">💻</span> 
-      <strong>GITHUB:</strong> 
-      <a href="https://github.com/jaybeealcantara247" target="_blank">github.com/jaybeealcantara247</a>
-    </li>
-  </ul>
-</div>
-{% endblock %}
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0d0d11;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Fullscreen Video Background */
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: 0;
+            filter: brightness(0.65) contrast(1.1);
+            pointer-events: none;
+        }
+
+        /* Overlay tint to match urban theme */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.2) 0%, rgba(10,10,14,0.7) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 1200px;
+            height: 64px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            padding: 0 24px;
+        }
+
+        .nav-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .logo-accent {
+            color: var(--accent-pink);
+            text-shadow: 0 0 8px rgba(255, 42, 95, 0.6);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .nav-item {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.active {
+            color: #fff;
+            background: var(--accent-pink);
+            box-shadow: 0 0 12px rgba(255, 42, 95, 0.5);
+        }
+
+        .nav-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #2a2a35;
+            border: 2px solid var(--accent-pink);
+            position: relative;
+            background-image: url('{{ url_for("static", filename="profile.jpeg") }}');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .status-indicator {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            background: #00ff66;
+            border-radius: 50%;
+            border: 2px solid #121216;
+            box-shadow: 0 0 6px #00ff66;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-name {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .profile-role {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Top Left Header Graphics Container */
+        .top-left-graphics {
+            position: fixed;
+            top: 100px;
+            left: 30px;
+            display: flex;
+            align-items: flex-start;
+            z-index: 100;
+            pointer-events: auto;
+        }
+
+        .contacts-title-img {
+            width: 300px;
+            height: auto;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
+        }
+
+        .contacts-title-img:hover {
+            transform: scale(1.05) rotate(-2deg);
+            filter: drop-shadow(0 0 15px var(--accent-cyan)) drop-shadow(0 0 25px var(--accent-pink));
+        }
+
+        .contacts-name-img {
+            width: 250px;
+            height: auto;
+            margin-left: -70px; /* Pulls name tag closer & slightly overlaps title */
+            margin-top: 20px;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
+        }
+
+        .contacts-name-img:hover {
+            transform: scale(1.08) rotate(4deg);
+            filter: drop-shadow(0 0 15px var(--accent-pink)) drop-shadow(0 0 25px var(--accent-cyan));
+        }
+
+        /* Container Layer for Cards */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1280px;
+            padding: 260px 20px 40px 20px; /* Increased top padding to clear graphics */
+        }
+
+        /* Slider Layout */
+        .social-slider {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 10px 5px 25px 5px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-pink) rgba(20, 20, 24, 0.5);
+        }
+
+        .social-slider::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .social-slider::-webkit-scrollbar-track {
+            background: rgba(20, 20, 24, 0.5);
+            border-radius: 4px;
+        }
+
+        .social-slider::-webkit-scrollbar-thumb {
+            background: var(--accent-pink);
+            border-radius: 4px;
+        }
+
+        /* Social Cards */
+        .social-card {
+            flex: 0 0 270px;
+            height: 370px;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+            scroll-snap-align: start;
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 24px;
+        }
+
+        .social-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.35;
+            transition: opacity 0.3s ease, transform 0.5s ease;
+            z-index: 1;
+        }
+
+        .card-instagram::before { background-image: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(15,15,20,0.9)), url('https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=600&q=80'); }
+        .card-github::before { background-image: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(15,15,20,0.9)), url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80'); }
+        .card-twitter::before { background-image: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(15,15,20,0.9)), url('https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=600&q=80'); }
+        .card-discord::before { background-image: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(15,15,20,0.9)), url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=600&q=80'); }
+        .card-tiktok::before { background-image: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(15,15,20,0.9)), url('https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=600&q=80'); }
+
+        .social-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-pink);
+            box-shadow: 0 12px 30px rgba(255, 42, 95, 0.3);
+        }
+
+        .social-card:hover::before {
+            opacity: 0.6;
+            transform: scale(1.05);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+
+        .social-card:hover .card-title {
+            color: var(--accent-pink);
+        }
+
+        .card-handle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .card-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-action svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s ease;
+            fill: currentColor;
+        }
+
+        .social-card:hover .card-action svg {
+            transform: translateX(4px);
+            color: var(--accent-pink);
+        }
+
+        .graffiti-tag {
+            font-family: 'Permanent Marker', cursive;
+            color: var(--accent-pink);
+            font-size: 1.2rem;
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            z-index: 2;
+            transform: rotate(8deg);
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        @media (max-width: 900px) {
+            .top-left-graphics {
+                display: none;
+            }
+            .container {
+                padding-top: 120px;
+            }
+            .profile-info {
+                display: none;
+            }
+            .nav-item {
+                padding: 6px 10px;
+                font-size: 0.75rem;
+            }
+            .social-card {
+                flex: 0 0 240px;
+                height: 340px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fullscreen Looping Video Background -->
+    <video class="bg-video" autoplay loop muted playsinline>
+        <source src="{{ url_for('static', filename='contacts_bg.mp4') }}" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <div class="bg-overlay"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+                <a class="nav-logo"><span class="logo-accent">JAYBEE</span>.GRAFF</a>
+        
+
+            <ul class="nav-links">
+                <li><a href="/" class="nav-item">HOME</a></li>
+                <li><a href="/profile" class="nav-item">PROFILE</a></li>
+                <li><a href="/works" class="nav-item">WORKS</a></li>
+                <li><a href="/contact" class="nav-item active">CONTACTS / SOCIALS</a></li>
+            </ul>
+
+            <div class="nav-profile">
+                <div class="profile-avatar">
+                    <span class="status-indicator"></span>
+                </div>
+                <div class="profile-info">
+                    <span class="profile-name">Jaybee</span>
+                    <span class="profile-role">Online</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Top Left Corner Graphics -->
+    <div class="top-left-graphics">
+        <img src="{{ url_for('static', filename='contacts_title.png') }}" alt="Where To Contact" class="contacts-title-img">
+        <img src="{{ url_for('static', filename='contacts_name.png') }}" alt="Beey Realz Name Tag" class="contacts-name-img">
+    </div>
+
+    <!-- Social Cards Section -->
+    <div class="container">
+        <div class="social-slider">
+            <a href="https://instagram.com/Bee4_realz" target="_blank" class="social-card card-instagram">
+                <span class="card-badge">Visuals</span>
+                <span class="graffiti-tag">LIVE</span>
+                <div class="card-content">
+                    <div class="card-title">Instagram</div>
+                    <div class="card-handle">@Bee4_realz</div>
+                    <div class="card-action">
+                        <span>Open Page</span>
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://github.com/jaybeealcantara247" target="_blank" class="social-card card-github">
+                <span class="card-badge">Code</span>
+                <span class="graffiti-tag">SRC</span>
+                <div class="card-content">
+                    <div class="card-title">GitHub</div>
+                    <div class="card-handle">@jaybeealcantara247</div>
+                    <div class="card-action">
+                        <span>Open Page</span>
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://www.facebook.com/jaybee.alcantara.14" target="_blank" class="social-card card-twitter">
+                <span class="card-badge">Broadcast</span>
+                <span class="graffiti-tag">FEED</span>
+                <div class="card-content">
+                    <div class="card-title">Facebook</div>
+                    <div class="card-handle">@jaybeealcantara</div>
+                    <div class="card-action">
+                        <span>Open Page</span>
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://discord.com/users/yourid" target="_blank" class="social-card card-discord">
+                <span class="card-badge">Community</span>
+                <span class="graffiti-tag">CHAT</span>
+                <div class="card-content">
+                    <div class="card-title">Discord</div>
+                    <div class="card-handle">Server & DM</div>
+                    <div class="card-action">
+                        <span>Open Page</span>
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://www.tiktok.com/@bee_srz" target="_blank" class="social-card card-tiktok">
+                <span class="card-badge">Clips</span>
+                <span class="graffiti-tag">REC</span>
+                <div class="card-content">
+                    <div class="card-title">TikTok</div>
+                    <div class="card-handle">@bee_srz</div>
+                    <div class="card-action">
+                        <span>Open Page</span>
+                        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

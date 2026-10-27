@@ -1,33 +1,297 @@
-{% extends 'base.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Jaybee's Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap');
 
-{% block title %}Profile - BEE4_REALZ{% endblock %}
+:root {
+    --nav-bg: rgba(18, 18, 22, 0.75);
+    --accent-pink: #ff2a5f;
+    --text-main: #f0f0f5;
+    --text-muted: #888896;
+}
 
-{% block content %}
-<div class="subpage-card grunge-profile">
-  <h2>GET TO KNOW BEE4_REALZ</h2>
+/* Navigation Bar */
+.navbar {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    max-width: 1200px;
+    height: 64px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    z-index: 1000;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.nav-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding: 0 24px;
+}
+
+.nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-main);
+    text-decoration: none;
+    letter-spacing: 1px;
+}
+
+.logo-accent {
+    color: var(--accent-pink);
+    text-shadow: 0 0 8px rgba(255, 42, 95, 0.6);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+}
+
+.nav-item {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    transition: all 0.25s ease;
+}
+
+.nav-item:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-item.active {
+    color: #fff;
+    background: var(--accent-pink);
+    box-shadow: 0 0 12px rgba(255, 42, 95, 0.5);
+}
+
+.nav-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #2a2a35;
+    border: 2px solid var(--accent-pink);
+    position: relative;
+    background-image: url('{{ url_for("static", filename="profile.jpeg") }}');
+    background-size: cover;
+    background-position: center;
+}
+
+.status-indicator {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    background: #00ff66;
+    border-radius: 50%;
+    border: 2px solid #121216;
+    box-shadow: 0 0 6px #00ff66;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.profile-role {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+        /* Top Right Corner Graphic with Hover Animation */
+        .top-right-graphic {
+            position: fixed;
+            top: 50px; /* Places it neatly right below the navbar */
+            right: 250px;
+            width: 600px; /* Adjust size as needed */
+            height: auto;
+            z-index: 100;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s ease;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Hover Animation: Scales up, rotates slightly, and adds a neon glow */
+        .top-right-graphic:hover {
+            transform: scale(1.1) rotate(3deg);
+            filter: drop-shadow(0 0 15px #ff007f) drop-shadow(0 0 25px #ffeb3b);
+        }
+
+        .container { width: 90%; max-width: 800px; margin: 3rem auto; padding-bottom: 4rem; position: relative; z-index: 2; }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.85);
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+        }
+        h1, h3 { color: #f8fafc; margin-bottom: 1rem; }
+        p { color: #94a3b8; line-height: 1.6; margin-bottom: 1rem; }
+
+        /* Background Video Layer */
+        .profile-bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: 0;
+            opacity: 1.0;
+        }
+
+        /* Torn Paper & Personal Info Container (Shifted down so it clears the navbar) */
+        .torn-paper-container {
+            position: fixed;
+            bottom: 50px;
+            right: 250px;
+            width: 600px; /* Wider to comfortably fit all info */
+            z-index: 10;
+        }
+
+        .torn-paper-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.7));
+        }
+
+        /* Text Overlaid Inside the Torn Paper */
+        .torn-paper-text {
+            position: absolute;
+            top: 40%;
+            left: 52%;
+            transform: translate(-50%, -50%);
+            width: 75%; /* Keeps text inside the purple section */
+            text-align: left;
+            color: #fff;
+        }
+
+        .torn-paper-text h2 {
+            font-family: 'Permanent Marker', cursive;
+            color: #ffeb3b;
+            font-size: 1.4rem;
+            margin-bottom: 0.6rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+            text-align: left;
+        }
+
   
-  <div class="profile-info">
-    <div class="info-row">
-      <span class="label">NAME:</span>
-      <span class="value">Jaybee L. Alcantara</span>
-    </div>
-    <div class="info-row">
-      <span class="label">PROGRAM:</span>
-      <span class="value">Computer Engineering</span>
-    </div>
-    <div class="info-row">
-      <span class="label">SECTION:</span>
-      <span class="value">BSCpE 2-1</span>
-    </div>
-    <div class="info-row">
-      <span class="label">SUBJECT:</span>
-      <span class="value">Data Structure and Algorithm</span>
-    </div>
-  </div>
+        .torn-paper-text p {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #f8fafc;
+            margin-bottom: 0.3rem;
+        }
 
-  <div class="motto-box">
-    <span class="motto-title">FAVORITE MOTTO:</span>
-    <p class="motto-text">"Even the Iron Still Fears the Rot"</p>
-  </div>
-</div>
-{% endblock %}
+        .torn-paper-text blockquote {
+            font-style: italic;
+            color: #ff007f;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 0.4rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-top: 0.6rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 1rem;
+            color: #94a3b8;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(11, 15, 25, 0.8);
+            z-index: 5;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Looping Background Video -->
+    <video autoplay muted loop playsinline class="profile-bg-video">
+        <source src="{{ url_for('static', filename='bg_video.mp4') }}" type="video/mp4">
+        Your browser does not support HTML5 video.
+    </video>
+    <img src="{{ url_for('static', filename='personal_info.png') }}" alt="Personal Info" class="top-right-graphic">
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo"><span class="logo-accent">JAYBEE</span>.GRAFF</a>
+
+            <ul class="nav-links">
+                <li><a href="/" class="nav-item">HOME</a></li>
+                <li><a href="/profile" class="nav-item active">PROFILE</a></li>
+                <li><a href="/works" class="nav-item">WORKS</a></li>
+                <li><a href="/contact" class="nav-item">CONTACTS / SOCIALS</a></li>
+            </ul>
+
+            <div class="nav-profile">
+                <div class="profile-avatar">
+                    <span class="status-indicator"></span>
+                </div>
+                <div class="profile-info">
+                    <span class="profile-name">Jaybee</span>
+                    <span class="profile-role">Online</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Torn Paper Graphic with All Profile Info Inside -->
+    <div class="torn-paper-container">
+        <img src="{{ url_for('static', filename='torn_paper.png') }}" alt="Torn Paper">
+        <div class="torn-paper-text">
+          <h2><strong>Name:</strong> Jaybee L. Alcantara</strong></h2>
+            <p><strong>Course:</strong> Computer Engineering</p>
+            <p><strong>Section:</strong> BSCpE 2-1</p>
+            <p><strong>Subject:</strong> Data Structures and Algorithms</p>
+            <blockquote>"Even the Iron Still Fears the Rot."</blockquote>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 Jaybee Alcantara &bull; Computer Engineering Portfolio</footer>
+</body>
+</html>
