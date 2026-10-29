@@ -335,7 +335,32 @@
             text-decoration: none;
         }
 
-        /* Shared Custom Image Sign Action Button & Badge adjustments */
+        /* Clean Custom Queue & De-que Sign Card Style */
+        .queuedeque-sign-card {
+            width: 340px;
+            height: 240px;
+            border-radius: 12px !important;
+            background-image: url('{{ url_for("static", filename="queue_deque_sign.png") }}');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            border: none !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            text-align: center;
+            padding: 25px !important;
+            margin: 0 auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
+            transform: rotate(1.5deg);
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+        }
+
+        /* Shared Custom Image Sign Action Button & Hover adjustments */
         .img-sign-action {
             font-family: 'Inter', sans-serif;
             font-size: 0.75rem;
@@ -354,7 +379,7 @@
             z-index: 5;
         }
 
-        .circle-sign-card:hover, .triangle-sign-card:hover, .linkedlist-sign-card:hover, .stack-sign-card:hover, .uppercase-sign-card:hover {
+        .circle-sign-card:hover, .triangle-sign-card:hover, .linkedlist-sign-card:hover, .stack-sign-card:hover, .uppercase-sign-card:hover, .queuedeque-sign-card:hover {
             transform: scale(1.06) rotate(0deg) !important;
             box-shadow: 0 15px 35px rgba(0,0,0,0.8);
             z-index: 20;
@@ -364,7 +389,8 @@
         .triangle-sign-card:hover .img-sign-action, 
         .linkedlist-sign-card:hover .img-sign-action,
         .stack-sign-card:hover .img-sign-action,
-        .uppercase-sign-card:hover .img-sign-action {
+        .uppercase-sign-card:hover .img-sign-action,
+        .queuedeque-sign-card:hover .img-sign-action {
             background: #ffeb3b;
             color: #000;
             border-color: #ffeb3b;
@@ -388,7 +414,7 @@
             .profile-info { display: none; }
             .nav-item { padding: 6px 10px; font-size: 0.75rem; }
             .container { padding-top: 100px; }
-            .circle-sign-card, .triangle-sign-card, .linkedlist-sign-card, .stack-sign-card, .uppercase-sign-card { transform: rotate(0deg) !important; }
+            .circle-sign-card, .triangle-sign-card, .linkedlist-sign-card, .stack-sign-card, .uppercase-sign-card, .queuedeque-sign-card { transform: rotate(0deg) !important; }
         }
     </style>
 </head>
@@ -430,6 +456,14 @@
         <!-- Street Signs Wall Grid -->
         <div class="sign-wall">
             
+            <!-- Queue & De-que Project (Custom Sign Card) -->
+            <a href="/works/queue_deque" class="queuedeque-sign-card">
+                <div class="img-sign-action">
+                    <span>Access Sign</span>
+                    <svg viewBox="0 0 24 24" width="12" height="12"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
+                </div>
+            </a>
+
             <!-- Circle Project (Custom Circular Sign Card) -->
             <a href="/works/circle" class="circle-sign-card">
                 <div class="img-sign-action">
@@ -469,17 +503,7 @@
                     <svg viewBox="0 0 24 24" width="12" height="12"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
                 </div>
             </a>
-<a href="/works/queue_deque" class="sign-card">
-    <span class="sign-badge">Data Stru</span>
-    <div>
-        <div class="sign-title">Queue & Deque</div>
-        <div class="sign-desc">Linked list implementation of FIFO queues and double-ended queues.</div>
-    </div>
-    <div class="sign-action">
-        <span>Access Sign</span>
-        <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </div>
-</a>
+
         </div>
 
         <footer>

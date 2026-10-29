@@ -6,6 +6,8 @@ from linklist_ans import LinkedList
 
 from queue_deque import LinkedListQueue, LinkedListDeque
 
+import math
+
 
 app = Flask(__name__)
 
@@ -24,6 +26,10 @@ def index():
 def profile():
     return render_template('profile.html')
 
+@app.route('/contact')
+def contact():
+    return render_template('contact.html')
+
 @app.route('/works')
 def works():
     return render_template('works.html')
@@ -31,21 +37,39 @@ def works():
 
 @app.route('/works/circle', methods=['GET', 'POST'])
 def acircle():
-    result = None
+    area = None
+    perimeter = None
     if request.method == 'POST':
         radius = request.form.get('radius', '')
-        result = int(radius)*3.14*int(radius)
-    return render_template('circle.html', result=result)
+        if radius:
+            try:
+                r = float(radius)
+                area = round(math.pi * (r ** 2), 2)
+                perimeter = round(2 * math.pi * r, 2)  
+            except ValueError:
+                area = "Invalid input"
+                perimeter = "Invalid input"
+    return render_template('circle.html', area=area, perimeter=perimeter)
 
 @app.route('/works/triangle', methods=['GET', 'POST'])
 def atriangle():
-    result = None
+    area = None
+    perimeter = None
     if request.method == 'POST':
         base = request.form.get('base', '')
         height = request.form.get('height', '')
         if base and height:
-            result = 0.5 * float(base) * float(height)
-    return render_template('triangle.html', result=result)
+            try:
+                b = float(base)
+                h = float(height)
+                area = round(0.5 * b * h, 2)
+                # Calculating hypotenuse & perimeter assuming a right triangle for demonstration
+                hypotenuse = round((b**2 + h**2)**0.5, 2)
+                perimeter = round(b + h + hypotenuse, 2)
+            except ValueError:
+                area = "Invalid input"
+                perimeter = "Invalid input"
+    return render_template('triangle.html', area=area, perimeter=perimeter)
 
 @app.route('/works/touppercase', methods=['GET', 'POST'])
 def touppercase():
@@ -55,27 +79,38 @@ def touppercase():
         result = text.upper()
     return render_template('touppercase.html', result=result)
 
-linked_list_elements = []
 
 @app.route('/works/linkedlist', methods=['GET', 'POST'])
 def linkedlist():
+    global my_linked_list
     message = None
     if request.method == 'POST':
         action = request.form.get('action')
+        val = request.form.get('value')
+        target = request.form.get('nodedata')
+        
         if action == 'append':
-            val = request.form.get('value')
             if val:
                 my_linked_list.append(val)
                 message = f"Appended '{val}' to the list."
+        elif action == 'remove_beginning':
+            rem = my_linked_list.remove_beginning()
+            message = f"Removed '{rem}' from the beginning." if rem is not None else "List is empty."
+        elif action == 'remove_at_end':
+            rem = my_linked_list.remove_at_end()
+            message = f"Removed '{rem}' from the end." if rem is not None else "List is empty."
+        elif action == 'remove_at':
+            if val:
+                rem = my_linked_list.remove_at(val)
+                message = f"Removed '{rem}' from the list." if rem is not None else f"Data '{val}' not found."
         elif action == 'insert_after':
-            target = request.form.get('nodedata')
-            val = request.form.get('value')
-            result = my_linked_list.insert_after(target, val)
-            if result is None:
-                message = f"Error: Target node '{target}' not found."
-            else:
-                message = f"Inserted '{val}' after '{target}'."
-        # ... handle other actions (remove_beginning, remove_at_end, remove_at)
+            if target and val:
+                res = my_linked_list.insert_after(target, val)
+                message = f"Inserted '{val}' after '{target}'." if res is not None else f"Target node '{target}' not found (null)."
+        elif action == 'clear':
+            from linklist_ans import LinkedList
+            my_linked_list = LinkedList()
+            message = "Linked list cleared."
         
     # Collect nodes for display
     nodes = []
@@ -86,9 +121,6 @@ def linkedlist():
         
     return render_template('linkedlist.html', nodes=nodes, message=message)
 
-@app.route('/contact')
-def contact():
-    return render_template('contact.html')
 
 @app.route('/works/stack', methods=['GET', 'POST'])
 def stack():

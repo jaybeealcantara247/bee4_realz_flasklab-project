@@ -12,23 +12,21 @@ class LinkedList:
         if not self.head:
             self.head = new_node
             return
-        current = self.head
-        while current.next:
-            current = current.next
-        current.next = new_node
+        curr = self.head
+        while curr.next:
+            curr = curr.next
+        curr.next = new_node
 
-    # a. remove_beginning(self)
+    # a. Remove from the beginning and return the removed data
     def remove_beginning(self):
-        """This will return the data that was removed at the beginning[cite: 7]."""
         if not self.head:
             return None
         removed_data = self.head.data
         self.head = self.head.next
         return removed_data
 
-    # b. remove_at_end(self)
+    # b. Remove from the end and return the removed data
     def remove_at_end(self):
-        """This will return the data that was removed at the end[cite: 7]."""
         if not self.head:
             return None
         if not self.head.next:
@@ -36,43 +34,43 @@ class LinkedList:
             self.head = None
             return removed_data
         
-        current = self.head
-        while current.next and current.next.next:
-            current = current.next
+        curr = self.head
+        while curr.next and curr.next.next:
+            curr = curr.next
         
-        removed_data = current.next.data
-        current.next = None
+        removed_data = curr.next.data
+        curr.next = None
         return removed_data
 
-    # c. remove_at(self, data)
+    # c. Remove specific data node and return it, else return None
     def remove_at(self, data):
-        """This will return the data that was removed else return null if data not found[cite: 7]."""
         if not self.head:
             return None
         
-        if self.head.data == data:
-            return self.remove_beginning()
-        
-        current = self.head
-        while current.next:
-            if current.next.data == data:
-                removed_data = current.next.data
-                current.next = current.next.next
-                return removed_data
-            current = current.next
-            
-        return None  # return null/None if data not found
+        # If head is the target data
+        if str(self.head.data) == str(data):
+            removed_data = self.head.data
+            self.head = self.head.next
+            return removed_data
 
-    # d. insert_after(self, nodedata, data)
-    def insert_after(self, nodedata, data):
-        """This will insert the data as new node after the nodedata. If nodedata is not found return null[cite: 7]."""
-        current = self.head
-        while current:
-            if current.data == nodedata:
-                new_node = Node(data)
-                new_node.next = current.next
-                current.next = new_node
-                return new_node
-            current = current.next
+        curr = self.head
+        while curr.next:
+            if str(curr.next.data) == str(data):
+                removed_data = curr.next.data
+                curr.next = curr.next.next
+                return removed_data
+            curr = curr.next
             
-        return None  # return null/None if nodedata is not found
+        return None
+
+    # d. Insert data as a new node after nodedata. Return None if nodedata not found.
+    def insert_after(self, nodedata, data):
+        curr = self.head
+        while curr:
+            if str(curr.data) == str(nodedata):
+                new_node = Node(data)
+                new_node.next = curr.next
+                curr.next = new_node
+                return data
+            curr = curr.next
+        return None
