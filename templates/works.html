@@ -31,7 +31,7 @@
             position: relative;
         }
 
-        /* Fullscreen Video Background */
+        /* Background */
         .bg-video {
             position: fixed;
             top: 0;
@@ -44,7 +44,7 @@
             pointer-events: none;
         }
 
-        /* Dark overlay tint for readability */
+        
         .bg-overlay {
             position: fixed;
             top: 0;
@@ -173,7 +173,7 @@
             color: var(--text-muted);
         }
 
-        /* Scrollable Page Container */
+        
         .container {
             position: relative;
             z-index: 10;
@@ -186,7 +186,7 @@
             align-items: center;
         }
 
-        /* Top Banner Graphic */
+        
         .works-banner {
             width: 100%;
             max-width: 800px;
@@ -204,7 +204,7 @@
             border-color: var(--accent-yellow);
         }
 
-        /* Street Signs Wall Layout */
+        
         .sign-wall {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -215,7 +215,7 @@
             justify-items: center;
         }
 
-        /* Clean Custom Circular Sign Card Style (Circle Calculator) */
+        
         .circle-sign-card {
             width: 320px;
             height: 320px;
@@ -239,7 +239,7 @@
             text-decoration: none;
         }
 
-        /* Clean Custom Triangular Sign Card Style (Triangle Solver) */
+        
         .triangle-sign-card {
             width: 330px;
             height: 310px;
@@ -263,7 +263,7 @@
             text-decoration: none;
         }
 
-        /* Clean Custom Rectangular Sign Card Style (Linked List) */
+        
         .linkedlist-sign-card {
             width: 340px;
             height: 240px;
@@ -287,7 +287,7 @@
             text-decoration: none;
         }
 
-        /* Clean Custom Diamond Sign Card Style (Stack Operation) */
+        
         .stack-sign-card {
             width: 310px;
             height: 310px;
@@ -311,7 +311,7 @@
             text-decoration: none;
         }
 
-        /* Clean Custom Shield Sign Card Style (Uppercase Converter) */
+        
         .uppercase-sign-card {
             width: 310px;
             height: 310px;
@@ -335,7 +335,7 @@
             text-decoration: none;
         }
 
-        /* Clean Custom Queue & De-que Sign Card Style */
+        
         .queuedeque-sign-card {
             width: 340px;
             height: 240px;
@@ -360,7 +360,7 @@
             text-decoration: none;
         }
 
-        /* Shared Custom Image Sign Action Button & Hover adjustments */
+        
         .img-sign-action {
             font-family: 'Inter', sans-serif;
             font-size: 0.75rem;
@@ -396,7 +396,7 @@
             border-color: #ffeb3b;
         }
 
-        /* Footer */
+        
         footer {
             margin-top: 70px;
             font-size: 0.85rem;
@@ -416,11 +416,52 @@
             .container { padding-top: 100px; }
             .circle-sign-card, .triangle-sign-card, .linkedlist-sign-card, .stack-sign-card, .uppercase-sign-card, .queuedeque-sign-card { transform: rotate(0deg) !important; }
         }
+
+        .works-grid a,
+.work-card {
+    color: var(--text-main);
+    text-decoration: none;
+    background: var(--card-bg);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    backdrop-filter: blur(12px);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.work-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent-pink);
+}
+
+.work-card .card-tag {
+    color: var(--accent-pink);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.work-card .card-title {
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.work-card .card-subtitle {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
     </style>
 </head>
 <body>
 
-    <!-- Fullscreen Looping Video Background -->
+    
     <video class="bg-video" autoplay loop muted playsinline>
         <source src="{{ url_for('static', filename='works_bg.mp4') }}" type="video/mp4">
         Your browser does not support the video tag.
@@ -447,16 +488,16 @@
         </div>
     </nav>
 
-    <!-- Scrollable Content Container -->
+    
     <div class="container">
         
-        <!-- Top Custom Banner Graphic -->
+        
         <img src="{{ url_for('static', filename='works_banner.png') }}" alt="BEE4_REALZ WORKZ Banner" class="works-banner" onerror="this.style.display='none'">
 
-        <!-- Street Signs Wall Grid -->
+        
         <div class="sign-wall">
             
-            <!-- Queue & De-que Project (Custom Sign Card) -->
+            
             <a href="/works/queue_deque" class="queuedeque-sign-card">
                 <div class="img-sign-action">
                     <span>Access Sign</span>
@@ -464,7 +505,7 @@
                 </div>
             </a>
 
-            <!-- Circle Project (Custom Circular Sign Card) -->
+            
             <a href="/works/circle" class="circle-sign-card">
                 <div class="img-sign-action">
                     <span>Access Sign</span>
@@ -472,7 +513,7 @@
                 </div>
             </a>
 
-            <!-- Triangle Project (Custom Triangular Sign Card) -->
+            
             <a href="/works/triangle" class="triangle-sign-card">
                 <div class="img-sign-action">
                     <span>Access Sign</span>
@@ -480,7 +521,7 @@
                 </div>
             </a>
 
-            <!-- LinkedList Project (Custom Sign Card) -->
+            
             <a href="/works/linkedlist" class="linkedlist-sign-card">
                 <div class="img-sign-action">
                     <span>Access Sign</span>
@@ -488,7 +529,7 @@
                 </div>
             </a>
 
-            <!-- Stack Project (Custom Diamond Sign Card) -->
+            
             <a href="/works/stack" class="stack-sign-card">
                 <div class="img-sign-action">
                     <span>Access Sign</span>
@@ -496,13 +537,25 @@
                 </div>
             </a>
 
-            <!-- Uppercase Project (Custom Shield Sign Card) -->
+            
             <a href="/works/touppercase" class="uppercase-sign-card">
                 <div class="img-sign-action">
                     <span>Access Sign</span>
                     <svg viewBox="0 0 24 24" width="12" height="12"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
                 </div>
             </a>
+
+            <a href="/works/graphs" class="work-card">
+    <span class="card-tag">MODULE 9</span>
+    <h3 class="card-title">Graphs Lab</h3>
+    <p class="card-subtitle">Weighted Graph, Matrix, List &amp; Dict</p>
+</a>
+
+<a href="/works/search" class="work-card">
+    <span class="card-tag">ALGORITHMS</span>
+    <h3 class="card-title">Search Algorithms</h3>
+    <p class="card-subtitle">Linear, Binary, Ternary, Exp, Jump &amp; Interp</p>
+</a>
 
         </div>
 

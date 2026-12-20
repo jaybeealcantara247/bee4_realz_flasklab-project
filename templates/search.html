@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Algorithms | JAYBEE.GRAFF</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --nav-bg: rgba(18, 18, 22, 0.75);
+            --accent-pink: #ff2a5f;
+            --accent-cyan: #00f0ff;
+            --accent-yellow: #ffeb3b;
+            --card-bg: rgba(20, 20, 24, 0.9);
+            --text-main: #f0f0f5;
+            --text-muted: #888896;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #0d0d11; color: var(--text-main);
+            font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden;
+        }
+        .bg-video {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            object-fit: cover; z-index: 0; filter: brightness(0.55) contrast(1.1); pointer-events: none;
+        }
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.3) 0%, rgba(10,10,14,0.8) 100%);
+            z-index: 1; pointer-events: none;
+        }
+        .navbar {
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 40px); max-width: 1200px; height: 64px;
+            background: var(--nav-bg); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+            z-index: 1000; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+        .nav-container { display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 24px; }
+        .nav-logo { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 800; color: var(--text-main); text-decoration: none; letter-spacing: 1px; }
+        .logo-accent { color: var(--accent-pink); text-shadow: 0 0 8px rgba(255,42,95,0.6); }
+        .nav-links { display: flex; align-items: center; gap: 8px; list-style: none; }
+        .nav-item { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-decoration: none; padding: 8px 16px; border-radius: 20px; transition: all 0.25s ease; }
+        .nav-item:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+        .nav-item.active { color: #fff; background: var(--accent-pink); box-shadow: 0 0 12px rgba(255,42,95,0.5); }
+        .nav-profile { display: flex; align-items: center; gap: 12px; }
+        .profile-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--accent-pink); position: relative; background: url('{{ url_for("static", filename="profile.jpeg") }}') center/cover #2a2a35; }
+        .status-indicator { position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; background: #00ff66; border-radius: 50%; border: 2px solid #121216; box-shadow: 0 0 6px #00ff66; }
+        .profile-info { display: flex; flex-direction: column; }
+        .profile-name { font-size: 0.85rem; font-weight: 600; }
+        .profile-role { font-size: 0.7rem; color: var(--text-muted); }
+
+        .container { position: relative; z-index: 10; width: 92%; max-width: 780px; margin: 0 auto; padding: 130px 20px 60px; }
+        .page-title { font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800; text-align: center; color: var(--accent-yellow); text-shadow: 0 0 18px rgba(255,235,59,0.45); margin-bottom: 8px; }
+        .page-sub { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 28px; }
+
+        .tool-card {
+            background: var(--card-bg); border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 16px; padding: 28px; box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            backdrop-filter: blur(12px); margin-bottom: 20px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+        label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        input[type="text"], input[type="number"], select {
+            background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px; padding: 11px 12px; color: #fff; font-size: 0.95rem;
+        }
+        button {
+            background: var(--accent-yellow); color: #000; border: none; padding: 12px;
+            border-radius: 8px; font-weight: 700; cursor: pointer; text-transform: uppercase;
+            font-size: 0.85rem; width: 100%; transition: 0.2s ease;
+        }
+        button:hover { transform: scale(1.02); background: #fff; }
+        .result-box {
+            margin-top: 20px; background: rgba(0,255,102,0.1); border: 1px solid #00ff66;
+            padding: 16px; border-radius: 10px; color: #00ff66;
+        }
+        .error-box {
+            margin-top: 20px; background: rgba(255,42,95,0.12); border: 1px solid var(--accent-pink);
+            padding: 12px; border-radius: 8px; color: #ff6b8f; text-align: center; font-weight: 600;
+        }
+        .arr-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .arr-pill { padding: 6px 12px; border-radius: 6px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); font-size: 0.85rem; }
+        .arr-pill.hit { background: rgba(0,240,255,0.22); border-color: var(--accent-cyan); color: #fff; font-weight: 700; }
+        .back-link { display: inline-block; margin-top: 10px; color: var(--text-muted); text-decoration: none; font-size: 0.85rem; }
+        .back-link:hover { color: #fff; }
+        @media(max-width: 768px) { .profile-info { display: none; } .nav-item { padding: 6px 10px; font-size: 0.75rem; } }
+    </style>
+</head>
+<body>
+    <video class="bg-video" autoplay loop muted playsinline>
+        <source src="{{ url_for('static', filename='works_bg.mp4') }}" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo"><span class="logo-accent">JAYBEE</span>.GRAFF</a>
+            <ul class="nav-links">
+                <li><a href="/" class="nav-item">HOME</a></li>
+                <li><a href="/profile" class="nav-item">PROFILE</a></li>
+                <li><a href="/works" class="nav-item active">WORKS</a></li>
+                <li><a href="/contact" class="nav-item">CONTACTS / SOCIALS</a></li>
+            </ul>
+            <div class="nav-profile">
+                <div class="profile-avatar"><span class="status-indicator"></span></div>
+                <div class="profile-info">
+                    <span class="profile-name">Jaybee</span>
+                    <span class="profile-role">Online</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="page-title">SEARCH ALGORITHMS</h1>
+        <p class="page-sub">Linear, Binary, Ternary, Exponential, Interpolation &amp; Jump Search</p>
+
+        <div class="tool-card">
+            <form method="POST">
+                <div class="form-group">
+                    <label for="array">Array Elements (comma-separated integers)</label>
+                    <input type="text" id="array" name="array" value="{{ raw_arr }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="target">Target Value</label>
+                    <input type="number" id="target" name="target" value="{{ target_val }}" placeholder="e.g. 23" required>
+                </div>
+                <div class="form-group">
+                    <label for="algorithm">Algorithm</label>
+                    <select id="algorithm" name="algorithm">
+                        <option value="linear" {% if algo == 'linear' %}selected{% endif %}>Linear Search — O(n)</option>
+                        <option value="binary" {% if algo == 'binary' %}selected{% endif %}>Binary Search — O(log₂ n)</option>
+                        <option value="ternary" {% if algo == 'ternary' %}selected{% endif %}>Ternary Search — O(log₃ n)</option>
+                        <option value="exponential" {% if algo == 'exponential' %}selected{% endif %}>Exponential Search — O(log₂ n)</option>
+                        <option value="interpolation" {% if algo == 'interpolation' %}selected{% endif %}>Interpolation Search — O(log₂(log₂ n)) avg</option>
+                        <option value="jump" {% if algo == 'jump' %}selected{% endif %}>Jump Search — O(√n)</option>
+                    </select>
+                </div>
+                <button type="submit">Run Search</button>
+            </form>
+
+            {% if error %}
+                <div class="error-box">{{ error }}</div>
+            {% endif %}
+
+            {% if result %}
+                <div class="result-box">
+                    <div><strong>{{ result.name }}</strong></div>
+                    {% if result.index != -1 %}
+                        <div style="margin-top:6px;">Found <strong>{{ result.target }}</strong> at index <strong>{{ result.index }}</strong> in <strong>{{ result.steps }}</strong> step(s).</div>
+                    {% else %}
+                        <div style="margin-top:6px; color:#ffeb3b;">Target <strong>{{ result.target }}</strong> not found (-1) after <strong>{{ result.steps }}</strong> step(s).</div>
+                    {% endif %}
+                    <div style="font-size:0.8rem; color:#ccc; margin-top:6px;">
+                        Time: {{ result.time }} • Space: {{ result.space }}
+                        {% if result.was_sorted %} • <em>Input automatically sorted</em>{% endif %}
+                    </div>
+                    <div class="arr-pills">
+                        {% for val in result.used_arr %}
+                            <span class="arr-pill {% if loop.index0 == result.index %}hit{% endif %}">[{{ loop.index0 }}] {{ val }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <a href="/works" class="back-link">&larr; Back to Works Wall</a>
+    </div>
+</body>
+</html>

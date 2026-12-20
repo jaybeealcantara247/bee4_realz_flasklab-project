@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graphs | JAYBEE.GRAFF</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --nav-bg: rgba(18, 18, 22, 0.75);
+            --accent-pink: #ff2a5f;
+            --accent-cyan: #00f0ff;
+            --accent-yellow: #ffeb3b;
+            --card-bg: rgba(20, 20, 24, 0.9);
+            --text-main: #f0f0f5;
+            --text-muted: #888896;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #0d0d11; color: var(--text-main);
+            font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden;
+        }
+        .bg-video {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            object-fit: cover; z-index: 0; filter: brightness(0.55) contrast(1.1); pointer-events: none;
+        }
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.3) 0%, rgba(10,10,14,0.8) 100%);
+            z-index: 1; pointer-events: none;
+        }
+        .navbar {
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+            width: calc(100% - 40px); max-width: 1200px; height: 64px;
+            background: var(--nav-bg); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+            z-index: 1000; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+        .nav-container { display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 0 24px; }
+        .nav-logo { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 800; color: var(--text-main); text-decoration: none; letter-spacing: 1px; }
+        .logo-accent { color: var(--accent-pink); text-shadow: 0 0 8px rgba(255,42,95,0.6); }
+        .nav-links { display: flex; align-items: center; gap: 8px; list-style: none; }
+        .nav-item { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-decoration: none; padding: 8px 16px; border-radius: 20px; transition: all 0.25s ease; }
+        .nav-item:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+        .nav-item.active { color: #fff; background: var(--accent-pink); box-shadow: 0 0 12px rgba(255,42,95,0.5); }
+        .nav-profile { display: flex; align-items: center; gap: 12px; }
+        .profile-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--accent-pink); position: relative; background: url('{{ url_for("static", filename="profile.jpeg") }}') center/cover #2a2a35; }
+        .status-indicator { position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; background: #00ff66; border-radius: 50%; border: 2px solid #121216; box-shadow: 0 0 6px #00ff66; }
+        .profile-info { display: flex; flex-direction: column; }
+        .profile-name { font-size: 0.85rem; font-weight: 600; }
+        .profile-role { font-size: 0.7rem; color: var(--text-muted); }
+
+        .container { position: relative; z-index: 10; width: 92%; max-width: 1000px; margin: 0 auto; padding: 130px 20px 60px; }
+        .page-title { font-family: 'Syne', sans-serif; font-size: 2.6rem; font-weight: 800; text-align: center; color: var(--accent-yellow); text-shadow: 0 0 18px rgba(255,235,59,0.45); margin-bottom: 8px; }
+        .page-sub { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 28px; }
+
+        .tool-card {
+            background: var(--card-bg); border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 16px; padding: 24px; box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            backdrop-filter: blur(12px); margin-bottom: 22px;
+        }
+        .section-heading { font-family: 'Syne', sans-serif; font-size: 1.15rem; color: var(--accent-cyan); margin-bottom: 14px; letter-spacing: 0.5px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+        label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+        input[type="text"], input[type="number"] {
+            background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px; padding: 10px 12px; color: #fff; font-size: 0.9rem;
+        }
+        button {
+            background: var(--accent-yellow); color: #000; border: none; padding: 10px;
+            border-radius: 8px; font-weight: 700; cursor: pointer; text-transform: uppercase;
+            font-size: 0.75rem; width: 100%; transition: 0.2s ease;
+        }
+        button:hover { transform: scale(1.02); background: #fff; }
+        .btn-pink { background: var(--accent-pink); color: #fff; }
+        .btn-pink:hover { background: #ff4775; }
+
+        .result-box {
+            margin-bottom: 20px; background: rgba(0,255,102,0.1); border: 1px solid #00ff66;
+            padding: 12px; border-radius: 8px; color: #00ff66; font-weight: 600; text-align: center;
+        }
+        .pill-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pill { background: rgba(0,240,255,0.12); border: 1px solid var(--accent-cyan); padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; }
+        .pill-pink { background: rgba(255,42,95,0.15); border-color: var(--accent-pink); }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { border: 1px solid rgba(255,255,255,0.12); padding: 10px; text-align: center; }
+        th { background: rgba(255,255,255,0.06); color: var(--accent-yellow); font-family: 'Syne', sans-serif; }
+        .adj-line { font-family: monospace; font-size: 0.9rem; background: rgba(0,0,0,0.45); padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; border-left: 3px solid var(--accent-pink); }
+        .back-link { display: inline-block; margin-top: 10px; color: var(--text-muted); text-decoration: none; font-size: 0.85rem; }
+        .back-link:hover { color: #fff; }
+        @media(max-width: 768px) { .profile-info { display: none; } .nav-item { padding: 6px 10px; font-size: 0.75rem; } }
+    </style>
+</head>
+<body>
+    <video class="bg-video" autoplay loop muted playsinline>
+        <source src="{{ url_for('static', filename='works_bg.mp4') }}" type="video/mp4">
+    </video>
+    <div class="bg-overlay"></div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo"><span class="logo-accent">JAYBEE</span>.GRAFF</a>
+            <ul class="nav-links">
+                <li><a href="/" class="nav-item">HOME</a></li>
+                <li><a href="/profile" class="nav-item">PROFILE</a></li>
+                <li><a href="/works" class="nav-item active">WORKS</a></li>
+                <li><a href="/contact" class="nav-item">CONTACTS / SOCIALS</a></li>
+            </ul>
+            <div class="nav-profile">
+                <div class="profile-avatar"><span class="status-indicator"></span></div>
+                <div class="profile-info">
+                    <span class="profile-name">Jaybee</span>
+                    <span class="profile-role">Online</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 class="page-title">GRAPHS LAB</h1>
+        <p class="page-sub">CMPE 201 Module 9 • Directed Weighted Graphs, Adjacency Matrix, Adjacency List &amp; Dictionary Graph</p>
+
+        {% if message %}
+            <div class="result-box">{{ message }}</div>
+        {% endif %}
+
+        <!-- Interactive Controls -->
+        <div class="tool-card">
+            <h2 class="section-heading">Edit Weighted Graph (Example 9.5.1)</h2>
+            <div class="form-grid">
+                <form method="POST">
+                    <div class="form-group">
+                        <label>Add Vertex</label>
+                        <input type="text" name="vertex" placeholder="e.g. 6" required>
+                    </div>
+                    <button type="submit" name="action" value="add_vertex">Add Vertex</button>
+                </form>
+
+                <form method="POST">
+                    <div class="form-group">
+                        <label>Add Directed Weighted Edge (u, v, w)</label>
+                        <div style="display:flex; gap:6px;">
+                            <input type="text" name="src" placeholder="From" required style="width:33%;">
+                            <input type="text" name="dst" placeholder="To" required style="width:33%;">
+                            <input type="number" name="weight" placeholder="Wt" value="1" style="width:34%;">
+                        </div>
+                    </div>
+                    <button type="submit" name="action" value="add_edge">Add Edge</button>
+                </form>
+
+                <form method="POST" style="display:flex; align-items:flex-end;">
+                    <button type="submit" name="action" value="reset_graph" class="btn-pink">Reset Module 9 Graph</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edge List & Adjacency List -->
+        <div class="tool-card">
+            <h2 class="section-heading">Directed Edges (u &rarr; v, weight)</h2>
+            <div class="pill-wrap" style="margin-bottom: 20px;">
+                {% for u, v, w in edges %}
+                    <span class="pill">({{ u }} &rarr; {{ v }}, w={{ w }})</span>
+                {% endfor %}
+            </div>
+
+            <h2 class="section-heading">Adjacency List (Dictionary Representation)</h2>
+            {% for v, nbrs in adj_list.items() %}
+                <div class="adj-line"><strong>{{ v }}</strong>: {{ nbrs }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Adjacency Matrix -->
+        <div class="tool-card">
+            <h2 class="section-heading">Adjacency Matrix</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>From \ To</th>
+                            {% for k in matrix_keys %}
+                                <th>{{ k }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row_key, row in matrix %}
+                        <tr>
+                            <th>{{ row_key }}</th>
+                            {% for cell in row %}
+                                <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Example 9.5.2 Dictionary Graph -->
+        <div class="tool-card">
+            <h2 class="section-heading">Dictionary Graph (Example 9.5.2)</h2>
+            {% for node, nbrs in dict_graph.items() %}
+                <div class="adj-line"><strong>'{{ node }}'</strong>: {{ nbrs }}</div>
+            {% endfor %}
+            <div class="pill-wrap" style="margin-top: 14px;">
+                {% for u, v in dict_edges %}
+                    <span class="pill pill-pink">('{{ u }}', '{{ v }}')</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <a href="/works" class="back-link">&larr; Back to Works Wall</a>
+    </div>
+</body>
+</html>
